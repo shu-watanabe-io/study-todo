@@ -37,17 +37,24 @@ h1 {
 
 .todo-form {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
   margin-bottom: 16px;
 }
 
-.todo-form input[type="text"] {
+.todo-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.todo-form-row input[type="text"] {
   flex: 1 1 200px;
 }
 
 .todo-form input,
-.todo-form select {
+.todo-form select,
+.todo-form textarea {
   padding: 12px 14px;
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -58,8 +65,15 @@ h1 {
 }
 
 .todo-form input:focus,
-.todo-form select:focus {
+.todo-form select:focus,
+.todo-form textarea:focus {
   border-color: #0f9b8e;
+}
+
+.description-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 40px;
 }
 
 .todo-form button {
@@ -155,6 +169,41 @@ h1 {
 .todo-item.completed .todo-text {
   text-decoration: line-through;
   color: #aaa;
+}
+
+.todo-description {
+  font-size: 13px;
+  color: #777;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: text;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.todo-description:hover {
+  background: #f5f5f5;
+}
+
+.todo-description.placeholder {
+  color: #bbb;
+  font-style: italic;
+}
+
+.todo-item.completed .todo-description {
+  color: #bbb;
+  text-decoration: line-through;
+}
+
+.todo-description-input {
+  width: 100%;
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid #0f9b8e;
+  border-radius: 4px;
+  outline: none;
+  resize: vertical;
+  font-family: inherit;
 }
 
 .todo-meta {

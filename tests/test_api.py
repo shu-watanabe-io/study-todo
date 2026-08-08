@@ -93,6 +93,24 @@ def test_clear_completed():
     assert res.status_code == 404
 
 
+def test_description_create_and_update():
+    res = client.post(
+        "/api/todos", json={"title": "詳細付きタスク", "description": "買うもの: 牛乳、卵"}
+    )
+    assert res.status_code == 201
+    data = res.json()
+    assert data["description"] == "買うもの: 牛乳、卵"
+    todo_id = data["id"]
+
+    res = client.put(f"/api/todos/{todo_id}", json={"description": "更新後の詳細"})
+    assert res.status_code == 200
+    assert res.json()["description"] == "更新後の詳細"
+
+    res = client.put(f"/api/todos/{todo_id}", json={"description": None})
+    assert res.status_code == 200
+    assert res.json()["description"] is None
+
+
 def test_not_found_errors():
     assert client.get("/api/todos/99999").status_code == 404
     assert client.put("/api/todos/99999", json={"title": "x"}).status_code == 404

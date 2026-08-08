@@ -5,6 +5,7 @@ let currentFilter = "all";
 
 const form = document.getElementById("todo-form");
 const input = document.getElementById("todo-input");
+const descriptionInput = document.getElementById("description-input");
 const priorityInput = document.getElementById("priority-input");
 const dueDateInput = document.getElementById("due-date-input");
 const list = document.getElementById("todo-list");
@@ -37,11 +38,16 @@ async function fetchTodos() {
   }
 }
 
-async function addTodo(title, priority, dueDate) {
+async function addTodo(title, priority, dueDate, description) {
   await apiRequest(API_BASE, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, priority, due_date: dueDate || null }),
+    body: JSON.stringify({
+      title,
+      priority,
+      due_date: dueDate || null,
+      description: description || null,
+    }),
   });
   await fetchTodos();
 }
@@ -66,6 +72,15 @@ async function editTodo(id, newTitle) {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title: trimmed }),
+  });
+  await fetchTodos();
+}
+
+async function editDescription(id, newDescription) {
+  await apiRequest(`${API_BASE}/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ description: newDescription.trim() || null }),
   });
   await fetchTodos();
 }
@@ -124,6 +139,12 @@ function createTodoElement(todo) {
   text.title = "クリックして編集";
   text.addEventListener("click", () => startEditing(li, todo));
 
+  const description = document.createElement("p");
+  description.className = "todo-description" + (todo.description ? "" : " placeholder");
+  description.textContent = todo.description || "＋ 詳細を追加";
+  description.title = "クリックして詳細を編集";
+  description.addEventListener("click", () => startEditingDescription(li, todo));
+
   const meta = document.createElement("div");
   meta.className = "todo-meta";
 
@@ -140,6 +161,7 @@ function createTodoElement(todo) {
   }
 
   content.appendChild(text);
+  content.appendChild(description);
   content.appendChild(meta);
 
   const deleteBtn = document.createElement("button");
@@ -185,13 +207,45 @@ function startEditing(li, todo) {
   });
 }
 
+function startEditingDescription(li, todo) {
+  const editInput = document.createElement("textarea");
+  editInput.className = "todo-description-input";
+  editInput.value = todo.description || "";
+  editInput.maxLength = 1000;
+  editInput.rows = 3;
+
+  const descriptionEl = li.querySelector(".todo-description");
+  descriptionEl.replaceWith(editInput);
+  editInput.focus();
+  editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    editDescription(todo.id, editInput.value);
+  };
+
+  editInput.addEventListener("blur", finish);
+  editInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      editInput.blur();
+    } else if (e.key === "Escape") {
+      finished = true;
+      render();
+    }
+  });
+}
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   const title = input.value.trim();
   if (title === "") return;
-  addTodo(title, priorityInput.value, dueDateInput.value);
+  addTodo(title, priorityInput.value, dueDateInput.value, descriptionInput.value.trim());
   input.value = "";
   dueDateInput.value = "";
+  descriptionInput.value = "";
   input.focus();
 });
 

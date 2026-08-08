@@ -12,14 +12,17 @@
     <p class="note">このバージョンはブラウザのlocalStorageにデータを保存します（端末・ブラウザごとに独立）。</p>
 
     <form id="todo-form" class="todo-form">
-      <input type="text" id="todo-input" placeholder="やることを入力..." autocomplete="off" maxlength="200" required>
-      <select id="priority-input" title="優先度">
-        <option value="low">低</option>
-        <option value="medium" selected>中</option>
-        <option value="high">高</option>
-      </select>
-      <input type="date" id="due-date-input" title="期限">
-      <button type="submit">追加</button>
+      <div class="todo-form-row">
+        <input type="text" id="todo-input" placeholder="やることを入力..." autocomplete="off" maxlength="200" required>
+        <select id="priority-input" title="優先度">
+          <option value="low">低</option>
+          <option value="medium" selected>中</option>
+          <option value="high">高</option>
+        </select>
+        <input type="date" id="due-date-input" title="期限">
+        <button type="submit">追加</button>
+      </div>
+      <textarea id="description-input" class="description-input" placeholder="詳細を入力（任意）" maxlength="1000" rows="2"></textarea>
     </form>
 
     <div class="filters">
